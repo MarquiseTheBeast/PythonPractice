@@ -257,7 +257,7 @@ class RegistrationDatabase:
 
     # Roll back any pending, uncommitted changes to the database.
     def rollback(self):
-        print("Roll back still WIP.")
+        self.__conn.rollback()
 
     # Close the database connection.
     def close(self):

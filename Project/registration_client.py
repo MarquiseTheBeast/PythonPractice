@@ -91,7 +91,6 @@ def load_students(loader, db):
     # If any error occurs, rollback any uncommitted changes in the database.
     try:
         inserted_count, updated_count = loader.load_students(STUDENTS_FILE_NAME)
-        
         print(f"{inserted_count} new student record(s) added, {updated_count} existing record(s) updated.")
     except FileNotFoundError:
         print("Error: Unable to load students file.")
@@ -102,7 +101,6 @@ def load_courses(loader, db):
     # If any error occurs, rollback any uncommitted changes in the database.
     try:
         inserted_count, updated_count = loader.load_courses(COURSES_FILE_NAME)
-        
         print(f"{inserted_count} new courses record(s) added, {updated_count} existing record(s) updated.")
     except FileNotFoundError:
         print("Error: Unable to load courses file.")

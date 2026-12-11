@@ -37,8 +37,8 @@ class RegistrationDatabase:
             FOREIGN KEY(StudentID) REFERENCES StudentTable(StudentID), 
             FOREIGN KEY(CourseID) REFERENCES CourseTable(CourseID))'''
             self.__cur.execute(enrollment_table)
-        except sqlite3.Error:
-            print("Error: Database connection was never opened.")
+        except sqlite3.Error as err:
+            print(err)
             self.__conn.close()
 
     # ---------------- Students ----------------
@@ -211,28 +211,36 @@ class RegistrationDatabase:
         student_names = []
         course_titles = []
 
-        try:
-            # Getting all the student IDs in Enrollment table.
-            self.__cur.execute('SELECT StudentID from EnrollmentTable')
-            student_id_result = self.__cur.fetchall()
+        try:   
+            # Used to retrieve all StudentID and CourseID values from Enrollment table.
+            self.__cur.execute('SELECT ' \
+                'EnrollmentTable.StudentID, ' \
+                'EnrollmentTable.CourseID ' \
+                'FROM ' \
+                'EnrollmentTable')
+            
+            # Get the results.
+            id_result = self.__cur.fetchall()
 
-            # Loop through each student ID.
-            for id_ in student_id_result:
-                # Get student name from Student table using StudentID. 
-                self.__cur.execute('SELECT Name FROM StudentTable WHERE StudentID = ?', (id_[0],))
-                title = self.__cur.fetchone()
-                student_names.append(title[0])
-                
-            # Getting all the course IDs in Enrollment table.
-            self.__cur.execute('SELECT CourseID from EnrollmentTable')
-            course_id_result = self.__cur.fetchall()
+            # Loop through each ID.
+            for id_ in id_result:
+                student_id, course_id = list(id_)
 
-            # Loop through each course ID.
-            for id_ in course_id_result:
-                # Get course title from Course table using CourseID. 
-                self.__cur.execute('SELECT Title FROM CourseTable WHERE CourseID = ?', (id_[0],))
-                title = self.__cur.fetchone()
-                course_titles.append(title[0])
+                # Used to retrieve name from Student table and title from Course table.
+                self.__cur.execute('SELECT ' \
+                'StudentTable.Name, ' \
+                'CourseTable.Title ' \
+                'FROM ' \
+                'StudentTable, CourseTable ' \
+                'WHERE ' \
+                'StudentID == ? AND CourseID == ?', (student_id, course_id))
+
+                # Get the results.
+                name_and_title_result = self.__cur.fetchall()
+
+                # Add each name and title to their list.
+                student_names.append(name_and_title_result[0][0])
+                course_titles.append(name_and_title_result[0][1])
 
             # Return the lists.
             return student_names, course_titles

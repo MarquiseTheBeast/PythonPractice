@@ -6,11 +6,15 @@ class Enrollment:
         self.__course_id = int(course_id)
         self.__enroll_date = enroll_date
 
-    # Return student ID.
+    # Return enrollmentID.
+    def get_enrollment_id(self):
+        return self.__enrollment_id
+    
+    # Return StudentDD.
     def get_student_id(self):
         return self.__student_id
 
-    # Return course ID.
+    # Return CourseID.
     def get_course_id(self):
         return self.__course_id
 

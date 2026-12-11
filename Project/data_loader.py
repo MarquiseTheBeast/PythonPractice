@@ -12,11 +12,8 @@ class DataLoader:
     def __init__(self, db):
         self.__db = db
 
+    # Loading students from file.
     def load_students(self, file_path):
-        # Unpickle the list of (StudentID, Name, Major) tuples from file_path.
-        # Commit once when file is successfully loaded.
-        # Return (inserted_count, updated_count)
-
         # Insert and updated count values started at zero.
         insert_count = 0
         updated_count = 0
@@ -25,12 +22,12 @@ class DataLoader:
         student_contents = {}
 
         try:
-            # Unpickle from file path to load contents.
+            # Unpickle list of (StudentID, Name, Major) tuples from file_path.
             with open(file_path, 'rb') as output:
                 student_contents = pickle.load(output)
 
             for student in student_contents:
-                # Assign student ID, name, and major.
+                # StudentID, name, and major of student.
                 student_id, name, major = list(student)
 
                 # Creating Student object.
@@ -46,21 +43,22 @@ class DataLoader:
                 else:
                     # Add new student in Student table.
                     self.__db.add_student(student_obj)
-                    insert_count += 1
 
-                # Commit changes.
-                self.__db.commit()
+                    # In case of any error that occured, check if there's really any students in the Student table before inserting count.
+                    students = self.__db.get_all_students()
+                    if len(students) != 0:
+                        insert_count += 1
+            
+            # Commit changes.
+            self.__db.commit()
         except FileExistsError as file_error:
             print(file_error)
 
         # Return number of inserted and updated counts. 
         return insert_count, updated_count
 
+    # Loading courses from file.
     def load_courses(self, file_path):
-        # Unpickle the list of (CourseID, Title, Department, Credits) tuples
-        # from file_path. Commit once after the entire file has been processed. 
-        # Return(inserted_count, updated_count).
-
         # Insert and updated count values started at zero.
         insert_count = 0
         updated_count = 0
@@ -69,15 +67,15 @@ class DataLoader:
         course_contents = {}
 
         try:
-            # Unpickle from file path to load contents.
+            # Unpickle the list of (CourseID, Title, Department, Credits) tuples from file path.
             with open(file_path, 'rb') as output:
                 course_contents = pickle.load(output)
 
             for course in course_contents:
-                # Assign course ID, title, department, and credits. 
+                # CourseID, title, department, and credits of course.
                 course_id, title, department, num_credits = list(course)
 
-                # Creating Course object
+                # Creating Course object.
                 course_obj = Course(course_id, title, department, num_credits)
 
                 # Check if the course ID already exists in the Course table in the database.
@@ -89,7 +87,11 @@ class DataLoader:
                     updated_count += 1
                 else:
                     self.__db.add_course(course_obj)
-                    insert_count += 1
+
+                    # In case of any error that occured, check if there's really any courses in the courses table before inserting count.
+                    courses = self.__db.get_all_courses()
+                    if len(courses) != 0:
+                        insert_count += 1
 
             # Commit changes.
             self.__db.commit()

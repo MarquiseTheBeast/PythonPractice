@@ -25,7 +25,7 @@ class RegistrationDatabase:
             course_table = '''CREATE TABLE IF NOT EXISTS CourseTable 
             (CourseID INTEGER PRIMARY KEY NOT NULL, 
             Title TEXT NOT NULL, 
-            Department TEXT  NULL, 
+            Department TEXT NOT NULL, 
             Credits INTEGER NOT NULL)'''
             self.__cur.execute(course_table)
     

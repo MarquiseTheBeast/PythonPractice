@@ -15,31 +15,28 @@ class RegistrationDatabase:
     # Creating the Students, Courses, and Enrollments tables if not already exist. 
     # Defining the Unique constraint for each table and FOREIGN KEY columns for Enrollments.
     def __create_tables(self):
-        try:
-            student_table = '''CREATE TABLE IF NOT EXISTS StudentTable 
-            (StudentID INTEGER PRIMARY KEY NOT NULL, 
-            Name TEXT NOT NULL, 
-            Major TEXT NOT NULL)'''
-            self.__cur.execute(student_table)
-    
-            course_table = '''CREATE TABLE IF NOT EXISTS CourseTable 
-            (CourseID INTEGER PRIMARY KEY NOT NULL, 
-            Title TEXT NOT NULL, 
-            Department TEXT NOT NULL, 
-            Credits INTEGER NOT NULL)'''
-            self.__cur.execute(course_table)
-    
-            enrollment_table = '''CREATE TABLE IF NOT EXISTS EnrollmentTable 
-            (EnrollmentID INTEGER PRIMARY KEY NOT NULL, 
-            StudentID INTEGER NOT NULL, 
-            CourseID INTEGER NOT NULL, 
-            EnrollDate TEXT NOT NULL, 
-            FOREIGN KEY(StudentID) REFERENCES StudentTable(StudentID), 
-            FOREIGN KEY(CourseID) REFERENCES CourseTable(CourseID))'''
-            self.__cur.execute(enrollment_table)
-        except sqlite3.Error as err:
-            print(err)
-            self.__conn.close()
+        student_table = '''CREATE TABLE IF NOT EXISTS StudentTable 
+        (StudentID INTEGER PRIMARY KEY NOT NULL, 
+        Name TEXT NOT NULL, 
+        Major TEXT NOT NULL)'''
+        self.__cur.execute(student_table)
+
+        course_table = '''CREATE TABLE IF NOT EXISTS CourseTable 
+        (CourseID INTEGER PRIMARY KEY NOT NULL, 
+        Title TEXT NOT NULL, 
+        Department TEXT NOT NULL, 
+        Credits INTEGER NOT NULL)'''
+        self.__cur.execute(course_table)
+
+        enrollment_table = '''CREATE TABLE IF NOT EXISTS EnrollmentTable 
+        (EnrollmentID INTEGER PRIMARY KEY NOT NULL, 
+        StudentID INTEGER NOT NULL, 
+        CourseID INTEGER NOT NULL, 
+        EnrollDate TEXT NOT NULL,
+        FOREIGN KEY(StudentID) REFERENCES StudentTable(StudentID), 
+        FOREIGN KEY(CourseID) REFERENCES CourseTable(CourseID)),
+        UNIQUE (StudentID, CourseID)'''
+        self.__cur.execute(enrollment_table)
 
     # ---------------- Students ----------------
 
